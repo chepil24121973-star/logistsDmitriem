@@ -1,11 +1,267 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Калькулятор</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .display {
+            background: #0a0a0a;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .display-input {
+            color: #888;
+            font-size: 18px;
+            min-height: 25px;
+            word-wrap: break-word;
+        }
+
+        .display-result {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 300;
+            margin-top: 10px;
+            word-wrap: break-word;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            background: #2a2a2a;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 500;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            background: #3a3a3a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .operator {
+            background: #ff6b6b;
+            color: #fff;
+        }
+
+        .operator:hover {
+            background: #ff5252;
+        }
+
+        .equals {
+            background: #4ecdc4;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #45b7aa;
+        }
+
+        .clear {
+            background: #ffa726;
+            color: #fff;
+        }
+
+        .clear:hover {
+            background: #ff9800;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
 </head>
 <body>
-    
+    <div class="calculator">
+        <div class="display">
+            <div class="display-input" id="displayInput"></div>
+            <div class="display-result" id="displayResult">0</div>
+        </div>
+        <div class="buttons">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="clear" onclick="clearEntry()">CE</button>
+            <button class="operator" onclick="appendOperator('/')">/</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="operator" onclick="appendOperator('=')" rowspan="2">=</button>
+            
+            <button class="zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '';
+        let currentResult = '0';
+        let lastOperator = '';
+
+        const displayInput = document.getElementById('displayInput');
+        const displayResult = document.getElementById('displayResult');
+
+        function updateDisplay() {
+            displayInput.textContent = currentInput || '';
+            displayResult.textContent = currentResult;
+        }
+
+        function appendNumber(num) {
+            if (currentResult === '0' && num !== '.') {
+                currentResult = num;
+            } else if (num === '.' && currentResult.includes('.')) {
+                return;
+            } else {
+                currentResult += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (op === '=') {
+                calculate();
+                return;
+            }
+
+            if (currentInput && lastOperator && currentResult) {
+                calculate();
+            }
+
+            if (currentResult) {
+                currentInput = currentResult + ' ' + (op === '*' ? '×' : op);
+                lastOperator = op;
+                currentResult = '';
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (!currentInput || !currentResult || !lastOperator) {
+                return;
+            }
+
+            const prev = parseFloat(currentInput.split(' ')[0]);
+            const curr = parseFloat(currentResult);
+            let result = 0;
+
+            switch (lastOperator) {
+                case '+':
+                    result = prev + curr;
+                    break;
+                case '-':
+                    result = prev - curr;
+                    break;
+                case '*':
+                    result = prev * curr;
+                    break;
+                case '/':
+                    if (curr === 0) {
+                        currentResult = 'Ошибка';
+                        currentInput = '';
+                        lastOperator = '';
+                        updateDisplay();
+                        return;
+                    }
+                    result = prev / curr;
+                    break;
+            }
+
+            currentResult = result.toString();
+            currentInput = '';
+            lastOperator = '';
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '';
+            currentResult = '0';
+            lastOperator = '';
+            updateDisplay();
+        }
+
+        function clearEntry() {
+            currentResult = '0';
+            updateDisplay();
+        }
+
+        // Поддержка клавиатуры
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+                appendNumber(e.key);
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                appendOperator(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                appendOperator('=');
+            } else if (e.key === 'Escape') {
+                clearAll();
+            } else if (e.key === 'Backspace') {
+                if (currentResult.length > 1) {
+                    currentResult = currentResult.slice(0, -1);
+                } else {
+                    currentResult = '0';
+                }
+                updateDisplay();
+            }
+        });
+    </script>
 </body>
 </html>
